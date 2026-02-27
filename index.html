@@ -1,11 +1,370 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="refresh" content="0; url=https://mohammeddghoughi.github.io/AppCiviPass/">
-  <title>Redirecting...</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CiviPass &ndash; Pr&eacute;parez vos tests civiques</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f5f5f5;
+      color: #333;
+      line-height: 1.7;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: #1a237e;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      height: 64px;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+    }
+    .hamburger {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 26px;
+      cursor: pointer;
+      padding: 8px;
+      margin-right: 16px;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+    .hamburger:hover {
+      background: rgba(255,255,255,0.15);
+    }
+    .topbar-brand {
+      font-size: 20px;
+      font-weight: 600;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    /* Sidebar Overlay */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.4);
+      z-index: 300;
+    }
+    .sidebar-overlay.open {
+      display: block;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: -280px;
+      width: 280px;
+      height: 100%;
+      background: #fff;
+      z-index: 400;
+      transition: left 0.3s ease;
+      box-shadow: 2px 0 8px rgba(0,0,0,0.15);
+      overflow-y: auto;
+    }
+    .sidebar.open {
+      left: 0;
+    }
+    .sidebar-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sidebar-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1a237e;
+    }
+    .sidebar-close {
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: #666;
+      padding: 4px 8px;
+      border-radius: 50%;
+      transition: background 0.2s;
+    }
+    .sidebar-close:hover {
+      background: #f0f0f0;
+    }
+    .sidebar-nav {
+      list-style: none;
+      padding: 8px 0;
+    }
+    .sidebar-nav li a {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 24px;
+      text-decoration: none;
+      color: #444;
+      font-size: 15px;
+      font-weight: 500;
+      transition: background 0.15s;
+    }
+    .sidebar-nav li a:hover {
+      background: #f5f5f5;
+    }
+    .sidebar-nav li a.active {
+      background: #e8eaf6;
+      color: #1a237e;
+      font-weight: 600;
+      border-right: 3px solid #1a237e;
+    }
+    .sidebar-nav li a .nav-icon {
+      font-size: 20px;
+      width: 24px;
+      text-align: center;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #3949ab 100%);
+      color: #fff;
+      padding: 80px 24px;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: 42px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .hero p {
+      font-size: 18px;
+      opacity: 0.9;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Sections */
+    .content {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .section {
+      background: #fff;
+      border-radius: 12px;
+      padding: 40px;
+      margin-top: 32px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .section h2 {
+      font-size: 24px;
+      color: #1a237e;
+      margin-bottom: 16px;
+    }
+    .section p {
+      margin-bottom: 12px;
+      color: #444;
+    }
+
+    /* Features */
+    .features {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 20px;
+    }
+    .feature-card {
+      background: #f5f7ff;
+      border-radius: 10px;
+      padding: 24px;
+      border-left: 4px solid #3949ab;
+    }
+    .feature-card .icon {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+    .feature-card h3 {
+      font-size: 16px;
+      color: #1a237e;
+      margin-bottom: 8px;
+    }
+    .feature-card p {
+      font-size: 14px;
+      color: #555;
+      margin: 0;
+    }
+
+    /* Download */
+    .download-section {
+      text-align: center;
+    }
+    .download-section .badge {
+      display: inline-block;
+      background: #e8eaf6;
+      color: #1a237e;
+      padding: 12px 32px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 15px;
+      margin-top: 16px;
+    }
+    .contact-email {
+      display: inline-block;
+      margin-top: 12px;
+      color: #3949ab;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .contact-email:hover {
+      text-decoration: underline;
+    }
+
+    /* Legal */
+    .legal-info {
+      font-size: 13px;
+      color: #777;
+      line-height: 1.8;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 32px 24px;
+      margin-top: 40px;
+      color: #999;
+      font-size: 13px;
+      border-top: 1px solid #e0e0e0;
+      background: #fff;
+    }
+    footer a {
+      color: #3949ab;
+      text-decoration: none;
+    }
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .hero h1 { font-size: 28px; }
+      .hero p { font-size: 15px; }
+      .features { grid-template-columns: 1fr; }
+      .section { padding: 24px; }
+    }
+  </style>
 </head>
 <body>
-  <p>Redirecting to <a href="https://mohammeddghoughi.github.io/AppCiviPass/">CiviPass</a>...</p>
+
+  <!-- Top Bar -->
+  <div class="topbar">
+    <button class="hamburger" onclick="toggleSidebar()" aria-label="Menu">&#9776;</button>
+    <a href="index.html" class="topbar-brand">CiviPass</a>
+  </div>
+
+  <!-- Sidebar Overlay -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <span class="sidebar-title">CiviPass</span>
+      <button class="sidebar-close" onclick="toggleSidebar()" aria-label="Fermer">&times;</button>
+    </div>
+    <ul class="sidebar-nav">
+      <li><a href="index.html" class="active"><span class="nav-icon">&#x1F3E0;</span> Accueil</a></li>
+      <li><a href="privacy.html"><span class="nav-icon">&#x1F512;</span> Politique de confidentialit&eacute;</a></li>
+      <li><a href="terms.html"><span class="nav-icon">&#x1F4C4;</span> Conditions d'utilisation</a></li>
+    </ul>
+  </div>
+
+  <!-- Hero -->
+  <div class="hero">
+    <h1>CiviPass</h1>
+    <p>Pr&eacute;parez efficacement vos tests civiques fran&ccedil;ais</p>
+  </div>
+
+  <div class="content">
+
+    <div class="section">
+      <h2>Notre mission</h2>
+      <p>
+        Nous aidons les candidats &agrave; pr&eacute;parer efficacement les tests civiques obligatoires :
+        <strong>Naturalisation</strong>, <strong>Carte de R&eacute;sident (CR)</strong> et
+        <strong>Carte de S&eacute;jour Pluriannuelle (CSP)</strong>.
+      </p>
+    </div>
+
+    <div class="section">
+      <h2>Pourquoi choisir CiviPass ?</h2>
+      <div class="features">
+        <div class="feature-card">
+          <div class="icon">&#x1F4DA;</div>
+          <h3>Contenu complet</h3>
+          <p>Plus de 140 questions couvrant l'histoire, la g&eacute;ographie, les institutions et les valeurs de la R&eacute;publique fran&ccedil;aise.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">&#x1F3AF;</div>
+          <h3>Apprentissage adapt&eacute;</h3>
+          <p>Mode entra&icirc;nement, examens blancs, flashcards et parcours personnalis&eacute;s.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">&#x1F3C6;</div>
+          <h3>Gamification</h3>
+          <p>Gagnez des points d'exp&eacute;rience et d&eacute;bloquez des badges.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">&#x1F30D;</div>
+          <h3>Bilingue</h3>
+          <p>Interface disponible en fran&ccedil;ais et en anglais.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section download-section">
+      <h2>T&eacute;l&eacute;charger l'application</h2>
+      <p>Bient&ocirc;t disponible sur Google Play Store</p>
+      <div class="badge">&#x25B6; Google Play &ndash; Bient&ocirc;t disponible</div>
+      <br>
+      <a href="mailto:appexamcivique@gmail.com" class="contact-email">Contact : appexamcivique@gmail.com</a>
+    </div>
+
+    <div class="section">
+      <h2>Informations l&eacute;gales</h2>
+      <div class="legal-info">
+        <p><strong>&Eacute;diteur :</strong> MD Consulting</p>
+        <p><strong>SIRET :</strong> 991 808 387 00013</p>
+        <p><strong>Adresse :</strong> 5 Rue Saint Just, 93150 Le Blanc-Mesnil</p>
+        <p><strong>RCS :</strong> Bobigny B 991 808 387</p>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    &copy; 2026 MD Consulting &ndash; CiviPass &ndash; Tous droits r&eacute;serv&eacute;s.
+    <br>
+    <a href="privacy.html">Politique de confidentialit&eacute;</a> &middot;
+    <a href="terms.html">Conditions d'utilisation</a>
+  </footer>
+
+  <script>
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebarOverlay').classList.toggle('open');
+    }
+  </script>
+
 </body>
 </html>
